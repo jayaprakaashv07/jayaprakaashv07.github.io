@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Hide this page from search engines even on the public site. */
+  noindex?: boolean;
+}
+const { title, description = profile.description, noindex = false } = Astro.props;
+const indexable = import.meta.env.PUBLIC_INDEXABLE !== 'false' && !noindex;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/og.png', Astro.site).href;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/projects/', label: 'Projects', current: path.startsWith('/projects') },
+  { href: '/#about', label: 'About', wideOnly: true },
+  { href: '/resume/', label: 'Resume', current: path.startsWith('/resume') },
+  { href: '/#contact', label: 'Contact' },
+];
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.title,
+  url: Astro.site?.href,
+  address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+  alumniOf: 'Mailam Engineering College',
+  sameAs: [profile.linkedin, profile.github],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#080b16" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name}, ${profile.title}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap bar">
+        <a class="name" href="/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M8 10h6c4 0 4 12 8 12h2" /><circle cx="8" cy="10" r="4.5" /><circle class="end" cx="24" cy="22" r="4.5" /></svg>{profile.name}</a>
+        <nav aria-label="Main">
+          <ul class="links">
+            {nav.map((n) => (
+              <li class:list={{ wide: n.wideOnly }}>
+                <a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer>
+      <div class="wrap foot">
+        <p>{profile.name}, {profile.location}</p>
+        <ul class="links">
+          <li><a href={`mailto:${profile.email}`}>Email</a></li>
+          <li><a href={profile.linkedin}>LinkedIn</a></li>
+          <li><a href={profile.github}>GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: 0.6rem 1rem; background: var(--cyan); color: var(--on-cyan); border-radius: 8px; }
+  .skip:focus { top: 0.75rem; }
+  main:focus { outline: none; }
+  .site { position: sticky; top: 0; z-index: 10; background: rgb(8 11 22 / 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 4rem; }
+  .name { display: flex; align-items: center; gap: 0.55rem; font: 600 1.0625rem/1.2 var(--display); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+  .name:hover { color: var(--text); }
+  .name path { fill: none; stroke: var(--line-strong); stroke-width: 2.5; }
+  .name circle { fill: var(--cyan); }
+  .name .end { fill: var(--violet); }
+  .links { display: flex; gap: clamp(0.25rem, 2vw, 1.25rem); }
+  .links a { display: block; padding: 0.65rem 0.4rem; font-size: 0.9375rem; font-weight: 500; color: var(--muted); text-decoration: none; }
+  .links a:hover { color: var(--text); }
+  .links a[aria-current] { color: var(--text); background: linear-gradient(90deg, var(--cyan), var(--violet)) bottom / 100% 2px no-repeat; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding-block: 1.75rem; }
+  @media (max-width: 40rem) {
+    .wide, .name svg { display: none; }
+    .bar .links { gap: 0; margin-right: -0.4rem; }
+    .foot .links { margin-left: -0.4rem; }
+  }
+  @media (max-width: 23.4rem) { .bar { flex-wrap: wrap; gap: 0; padding-top: 0.6rem; } .bar .links { margin-left: -0.4rem; } }
+  @media print { .site, footer, .skip { display: none; } }
+</style>

@@ -1,0 +1,209 @@
+---
+import { workflows, calls, nodeTotal } from '../data/lead-map';
+
+const at = Object.fromEntries(workflows.map((w) => [w.id, w]));
+const R = 32; // half of a node tile
+// When the signal reaches each step, so the pulses follow the path of one lead.
+const step: Record<string, number> = { WF01: 0, WF02: 0, WF03: 1, WF04: 2, WF05: 3, WF09: 2 };
+const layouts = (['wide', 'narrow'] as const).map((kind) => ({
+  kind,
+  box: kind === 'wide' ? '0 0 760 430' : '0 0 340 548',
+  lines: calls.filter((c) => kind === 'wide' || !c.support).map((c) => {
+    const [ax, ay] = at[c.from][kind];
+    const [bx, by] = at[c.to][kind];
+    let d: string, end: [number, number], start: [number, number];
+    if (kind === 'wide' && !c.support) {
+      start = [ax + R, ay]; end = [bx - R, by];
+      const m = (end[0] - start[0]) / 2;
+      d = `M${start}C${start[0] + m} ${ay} ${end[0] - m} ${by} ${end}`;
+    } else {
+      const down = by > ay ? 1 : -1;
+      // On the wide map the label sits under the upper node, so the support line stops below it.
+      start = [ax, ay + R * down]; end = [bx, by - (R + (c.support ? 48 : 0)) * down];
+      const m = (end[1] - start[1]) / 2;
+      d = `M${start}C${ax} ${start[1] + m} ${bx} ${end[1] - m} ${end}`;
+    }
+    return { ...c, d, start, end, delay: step[c.from] * 0.75 };
+  }),
+}));
+
+const W = 30;
+function draw(canvas: (typeof workflows)[number]['canvas']) {
+  // n8n canvas units are scaled down; every node becomes a small rounded square.
+  const s = 0.32;
+  const xs = canvas.nodes.map((n) => n.x);
+  const ys = canvas.nodes.map((n) => n.y);
+  const x0 = Math.min(...xs);
+  const y0 = Math.min(...ys);
+  const pts = canvas.nodes.map((n) => ({ ...n, px: (n.x - x0) * s + 4, py: (n.y - y0) * s + 4 }));
+  return {
+    pts,
+    width: (Math.max(...xs) - x0) * s + W + 8,
+    height: (Math.max(...ys) - y0) * s + W + 8,
+    lines: canvas.edges.map(([a, b]) => {
+      const x1 = pts[a].px + W, y1 = pts[a].py + W / 2, x2 = pts[b].px, y2 = pts[b].py + W / 2;
+      const m = Math.max(14, Math.abs(x2 - x1) / 2);
+      return `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`;
+    }),
+  };
+}
+const first = 'WF05';
+const levels = { full: 'Tested', part: 'Partly tested', none: 'Mostly untested' };
+---
+<section class="map glass lit" aria-labelledby="map-title">
+  <div class="head">
+    <h2 id="map-title">My lead automation system, {workflows.length} workflows and {nodeTotal} nodes</h2>
+    <button type="button" class="pause">Pause motion</button>
+  </div>
+  <div class="console">
+    <div class="stage" role="tablist" aria-label="Workflows">
+      {layouts.map(({ kind, box, lines }) => (
+        <svg class={kind} viewBox={box} aria-hidden="true">
+          <defs><linearGradient id={`wire-${kind}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={kind === 'wide' ? 760 : 0} y2={kind === 'wide' ? 0 : 460}><stop stop-color="#00e5ff" /><stop offset="1" stop-color="#8b5cf6" /></linearGradient></defs>
+          {lines.map((l) => (
+            <g data-from={l.from} data-to={l.to} class:list={{ support: l.support }}>
+              <path class="wire" stroke={`url(#wire-${kind})`} d={l.d} />
+              {!l.support && <path class="pulse" d={l.d} pathLength="100" style={`animation-delay:${l.delay}s`} />}
+              <circle cx={l.start[0]} cy={l.start[1]} r="4" /><circle cx={l.end[0]} cy={l.end[1]} r="4" />
+            </g>
+          ))}
+        </svg>
+      ))}
+      {workflows.map((w) => (
+        <button
+          type="button" role="tab" id={`tab-${w.id}`} aria-controls={`panel-${w.id}`} class:list={{ ai: w.id === 'WF04' }}
+          aria-selected={w.id === first ? 'true' : 'false'} tabindex={w.id === first ? 0 : -1}
+          style={`--wx:${w.wide[0] / 7.6}%;--wy:${w.wide[1] / 4.3}%;--nx:${w.narrow[0] / 3.4}%;--ny:${w.narrow[1] / 5.48}%`}
+        >
+          <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={w.icon} /></svg></span>
+          <span class="label"><span class="id">{w.id}</span> {w.label}</span>
+        </button>
+      ))}
+    </div>
+    <div class="inspector">
+      {workflows.map((w) => {
+        const c = draw(w.canvas);
+        return (
+          <div class="panel" role="tabpanel" id={`panel-${w.id}`} aria-labelledby={`tab-${w.id}`} hidden={w.id !== first}>
+            <div class="canvas">
+              <svg viewBox={`0 0 ${c.width} ${c.height}`} style={`max-width:${Math.round(c.width * 1.15)}px`} role="img" aria-label={`${w.title}: ${c.pts.length} nodes`}>
+                {c.lines.map((d) => <path d={d} />)}
+                {c.pts.map((p) => <rect x={p.px} y={p.py} width={W} height={W} rx="6"><title>{p.name}</title></rect>)}
+              </svg>
+            </div>
+            <div class="text">
+              <h3>{w.title}</h3>
+              <p>{w.does}</p>
+              <p class="tested"><strong>{levels[w.level]}.</strong> {w.tested}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+  <p class="source">Select a workflow. Each layout is drawn from the exported n8n file. The moving signal is an illustration, not live data.</p>
+</section>
+
+<script>
+  const map = document.querySelector<HTMLElement>('.map');
+  if (map) {
+    const tabs = [...map.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const lines = [...map.querySelectorAll<SVGElement>('[data-from]')];
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      const id = tab.id.slice(4);
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+      for (const l of lines) l.classList.toggle('on', l.dataset.from === id || l.dataset.to === id);
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+        if (next < 0) return;
+        e.preventDefault();
+        select(tabs[next], true);
+      });
+    });
+    // Motion stops when the map is off screen, or when the visitor pauses it.
+    const pause = map.querySelector<HTMLButtonElement>('.pause')!;
+    pause.addEventListener('click', () => {
+      const on = map.classList.toggle('paused');
+      pause.textContent = on ? 'Play motion' : 'Pause motion';
+    });
+    new IntersectionObserver(([e]) => map.classList.toggle('away', !e.isIntersecting)).observe(map);
+    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0]);
+  }
+</script>
+
+<style>
+  .map { overflow: hidden; box-shadow: 0 30px 80px -50px rgb(0 229 255 / 0.5); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.35rem; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 1.0625rem; letter-spacing: -0.01em; line-height: 1.35; }
+  .pause { flex: none; min-height: 2.25rem; padding: 0.3rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--muted); font: 500 0.8125rem/1 var(--mono); letter-spacing: -0.02em; cursor: pointer; transition: color 0.18s, border-color 0.18s; }
+  .pause:hover { color: var(--text); border-color: var(--cyan); }
+  .console { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .stage { position: relative; aspect-ratio: 760 / 430; background: radial-gradient(closest-side, rgb(139 92 246 / 0.13), transparent) center / 90% 90% no-repeat, radial-gradient(circle, #26324f 1px, transparent 1px) 0 0 / 20px 20px, var(--bg); }
+  .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .narrow { display: none; }
+  .wire { fill: none; stroke-width: 2; opacity: 0.45; transition: opacity 0.25s, stroke-width 0.25s; }
+  .support .wire { stroke-dasharray: 3 6; }
+  .stage circle { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1.5; transition: stroke 0.25s; }
+  .on .wire { opacity: 1; stroke-width: 2.5; }
+  .on circle { stroke: var(--cyan); }
+  .pulse { fill: none; stroke: #c9faff; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 9 200; stroke-dashoffset: 10; opacity: 0; }
+  [role='tab'] { position: absolute; left: var(--wx); top: var(--wy); width: 7rem; margin: -32px 0 0 -3.5rem; padding: 0; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 0.4rem; }
+  .tile { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; border: 1.5px solid var(--line-strong); background: linear-gradient(160deg, #1d2a48, var(--card)); color: var(--cyan); transition: border-color 0.2s, box-shadow 0.25s, background 0.2s, color 0.2s; }
+  .ai .tile { color: #a98bfa; }
+  .tile svg { width: 26px; height: 26px; }
+  .tile path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .label { font: 500 0.8125rem/1.3 var(--mono); letter-spacing: -0.03em; }
+  .id { display: block; color: var(--muted); font-size: 0.75rem; }
+  [role='tab']:hover .tile { border-color: var(--cyan); }
+  [role='tab']:focus-visible { outline: none; }
+  [role='tab']:focus-visible .tile { outline: 2px solid var(--cyan); outline-offset: 4px; }
+  [role='tab'][aria-selected='true'] .tile { background: var(--cyan); border-color: var(--cyan); color: var(--on-cyan); box-shadow: 0 0 0 5px rgb(0 229 255 / 0.14), 0 0 34px rgb(0 229 255 / 0.4); }
+  .inspector { border-left: 1px solid var(--line); }
+  .panel { display: grid; grid-template-rows: 1fr auto; height: 100%; }
+  .canvas { display: grid; place-items: center; padding: 1.25rem; min-height: 9rem; }
+  .canvas svg { width: 100%; height: auto; max-height: 11rem; }
+  .canvas path { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+  .canvas rect { fill: #1d2a48; stroke: var(--cyan); stroke-width: 1.75; }
+  .canvas rect:hover { fill: var(--cyan); }
+  .text { padding: 1.15rem 1.35rem 1.25rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.55; min-height: 12.5rem; }
+  .text h3 { font-size: 1.125rem; margin-bottom: 0.4rem; }
+  .tested { margin-top: 0.7rem; color: var(--muted); }
+  .tested strong { color: var(--text); font-weight: 600; }
+  .source { padding: 0.75rem 1.35rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse { animation: travel 6s linear infinite both; }
+    .paused .pulse, .away .pulse { animation-play-state: paused; }
+    .panel:not([hidden]) { animation: show 0.3s ease-out; }
+    @keyframes travel { 0% { stroke-dashoffset: 9; opacity: 0; } 2% { opacity: 1; } 11% { opacity: 1; } 13%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+    @keyframes show { from { opacity: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .pause { display: none; } }
+  @media (max-width: 64rem) {
+    .console { grid-template-columns: minmax(0, 1fr); }
+    .inspector { border-left: 0; border-top: 1px solid var(--line); }
+    .panel { grid-template: auto / minmax(0, 1fr) minmax(0, 1fr); }
+    .text { border-top: 0; border-left: 1px solid var(--line); min-height: 13rem; }
+  }
+  @media (max-width: 44rem) {
+    .wide { display: none; }
+    .narrow { display: block; }
+    .stage { aspect-ratio: 340 / 548; max-width: 26rem; width: 100%; margin-inline: auto; }
+    [role='tab'] { left: var(--nx); top: var(--ny); width: auto; margin: -28px 0 0 -28px; grid-template-columns: 56px auto; align-items: center; justify-items: start; gap: 0.55rem; text-align: left; }
+    .tile { width: 56px; height: 56px; border-radius: 14px; }
+    .label { max-width: 5rem; }
+    .panel { grid-template: 9.5rem auto / minmax(0, 1fr); }
+    .canvas svg { max-height: 7rem; }
+    .text { border-left: 0; border-top: 1px solid var(--line); }
+    .head { align-items: flex-start; }
+  }
+</style>

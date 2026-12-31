@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/projects';
+import { categories, difficulties, type Difficulty } from '../../data/taxonomy';
+
+const projects = await getProjects();
+const count = (c: string) => projects.filter((p) => p.data.category === c).length;
+const used = Object.keys(categories).filter((c) => count(c));
+const levels = (Object.keys(difficulties) as Difficulty[]).filter((d) => projects.some((p) => p.data.difficulty === d));
+const tech = [...new Set(projects.flatMap((p) => p.data.tech))].sort((a, b) => a.localeCompare(b));
+---
+<Base title="Projects | Jayaprakaash V" description={`${projects.length} automation, API and JavaScript projects by Jayaprakaash V, with status, tools and known limits for each.`}>
+  <div class="lab"><div class="wrap page">
+    <h1>Project <span class="grad">library</span></h1>
+    <p class="lede">Everything I have built and documented so far, from first exercises to the nine-workflow lead system. Each project states what was tested and what was not.</p>
+
+    <form class="filters" role="search" hidden>
+      <label class="search"><span>Search</span><input type="search" name="q" placeholder="Slack, report, webhook" autocomplete="off" /></label>
+      <label class="tech"><span>Technology</span>
+        <select name="tech"><option value="">Any</option>{tech.map((t) => <option>{t}</option>)}</select>
+      </label>
+      <label class="level"><span>Level</span>
+        <select name="level"><option value="">Any</option>{levels.map((d) => <option value={d}>{difficulties[d]}</option>)}</select>
+      </label>
+      <fieldset>
+        <legend class="sr-only">Category</legend>
+        <label><input type="radio" name="category" value="" checked /><span>All ({projects.length})</span></label>
+        <label><input type="radio" name="category" value="featured" /><span>Featured ({projects.filter((p) => p.data.featured).length})</span></label>
+        {used.map((c) => <label><input type="radio" name="category" value={c} /><span>{categories[c]} ({count(c)})</span></label>)}
+      </fieldset>
+    </form>
+    <p class="result" role="status"></p>
+
+    <ul class="grid">
+      {projects.map((p, i) => (
+        <li
+          data-category={p.data.category}
+          data-featured={p.data.featured ? '' : undefined}
+          data-level={p.data.difficulty}
+          data-tech={JSON.stringify(p.data.tech)}
+          data-text={[p.data.title, p.data.summary, categories[p.data.category], ...p.data.tech, p.data.problem, p.data.solution, difficulties[p.data.difficulty]].join(' ').toLowerCase()}
+        ><ProjectCard project={p} heading="h2" badge eager={i < 3} /></li>
+      ))}
+    </ul>
+    <div class="empty" hidden>
+      <p>No project matches these filters.</p>
+      <button type="button" class="button">Clear filters</button>
+    </div>
+  </div></div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.filters')!;
+  const items = [...document.querySelectorAll<HTMLElement>('.grid > li')];
+  const result = document.querySelector<HTMLElement>('.result')!;
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  const keys = ['q', 'category', 'tech', 'level'] as const;
+  const q = form.elements.namedItem('q') as HTMLInputElement;
+  const tech = form.elements.namedItem('tech') as HTMLSelectElement;
+  const level = form.elements.namedItem('level') as HTMLSelectElement;
+  const category = form.elements.namedItem('category') as RadioNodeList;
+
+  function apply(save = true) {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const li of items) {
+      const okCategory = !category.value || (category.value === 'featured' ? 'featured' in li.dataset : li.dataset.category === category.value);
+      const okTech = !tech.value || JSON.parse(li.dataset.tech!).includes(tech.value);
+      const okLevel = !level.value || li.dataset.level === level.value;
+      const ok = okCategory && okTech && okLevel && words.every((w) => li.dataset.text!.includes(w));
+      li.hidden = !ok;
+      if (ok) shown++;
+    }
+    const filtered = shown !== items.length;
+    result.textContent = filtered ? `Showing ${shown} of ${items.length} projects` : `Showing all ${items.length} projects`;
+    empty.hidden = shown > 0;
+    if (!save) return;
+    const url = new URL(location.href);
+    const values = { q: q.value.trim(), category: category.value, tech: tech.value, level: level.value };
+    for (const k of keys) values[k] ? url.searchParams.set(k, values[k]) : url.searchParams.delete(k);
+    history.replaceState(null, '', url);
+  }
+
+  // Start from the address, so a filtered view can be shared as a link.
+  const params = new URLSearchParams(location.search);
+  q.value = params.get('q') ?? '';
+  tech.value = params.get('tech') ?? '';
+  if (tech.selectedIndex < 0) tech.value = '';
+  level.value = params.get('level') ?? '';
+  if (level.selectedIndex < 0) level.value = '';
+  const wanted = params.get('category');
+  for (const radio of form.querySelectorAll<HTMLInputElement>('[name=category]')) if (radio.value === wanted) radio.checked = true;
+  form.hidden = false;
+  apply(false);
+
+  form.addEventListener('input', () => apply());
+  form.addEventListener('submit', (e) => e.preventDefault());
+  empty.querySelector('button')!.addEventListener('click', () => {
+    form.reset();
+    apply();
+    q.focus();
+  });
+</script>
+
+<style>
+  .page { padding-block: clamp(2.5rem, 6vw, 5rem) var(--section); }
+  .lede { margin-top: 1.1rem; }
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) 13rem 11rem; gap: 1rem; margin-top: 2.25rem; }
+  .filters > label > span { display: block; margin-bottom: 0.35rem; font-size: 0.9375rem; font-weight: 550; }
+  input[type='search'], select { width: 100%; min-height: 2.875rem; padding: 0.5rem 0.85rem; background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: 10px; }
+  :is(input[type='search'], select):hover { border-color: var(--cyan); }
+  input::placeholder { color: var(--muted); }
+  fieldset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  fieldset label { position: relative; }
+  fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  fieldset span { display: flex; align-items: center; min-height: 2.5rem; padding: 0.3rem 0.9rem; border: 1px solid var(--line-strong); border-radius: 10px; background: rgb(16 23 41 / 0.8); font-size: 0.9375rem; color: var(--muted); transition: background 0.16s, color 0.16s; }
+  fieldset input:hover + span { color: var(--text); }
+  fieldset input:checked + span { background: var(--cyan); border-color: var(--cyan); color: var(--on-cyan); font-weight: 600; }
+  fieldset input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .result { margin: 1.5rem 0 1rem; color: var(--muted); font-size: 0.9375rem; min-height: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; }
+  .empty { display: grid; justify-items: start; gap: 1rem; padding: 2rem; border: 1px dashed var(--line-strong); border-radius: 12px; }
+  @media (max-width: 40rem) { .filters { grid-template-columns: minmax(0, 1fr); } }
+</style>

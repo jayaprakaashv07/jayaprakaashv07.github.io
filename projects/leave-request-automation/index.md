@@ -31,6 +31,9 @@ images:
 - src: ./form.png
   alt: Employee Leave Request Form
   caption: The leave request form.
+links:
+  loom:
+  - https://www.loom.com/share/d126ed81294347129f3817a051e25f3f
 ---
 
 The form collects the employee details, department and leave type. Zoho Flow places them in a message to the manager’s channel.

@@ -37,6 +37,9 @@ images:
 - src: ./form.png
   alt: Employee Attendance Tracker form with name, ID and department fields
   caption: The attendance form.
+links:
+  loom:
+  - https://www.loom.com/share/6d6bfdb33f944acdab3127d20c74de04
 ---
 
 The workflow began from a Retool webhook template and was adapted for attendance. A JavaScript step sits between the webhook and Slack to handle the incoming details.

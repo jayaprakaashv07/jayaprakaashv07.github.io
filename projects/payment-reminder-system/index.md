@@ -47,6 +47,9 @@ images:
 - src: ./flow-run.png
   alt: Activepieces run view with every step marked as succeeded
   caption: A successful run in Activepieces.
+links:
+  loom:
+  - https://www.loom.com/share/d4740d1f7cab454ca59a6fdbd83b65eb
 ---
 
 ## How it works

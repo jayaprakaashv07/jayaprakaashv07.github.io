@@ -61,6 +61,9 @@ images:
 - src: ./google-doc.png
   alt: Google Docs page titled NovaMart Business Intelligence Report
   caption: The report content in Google Docs.
+links:
+  loom:
+  - https://www.loom.com/share/6867a4a941c04dac91aa7af66fb965c3
 ---
 
 ## How it works

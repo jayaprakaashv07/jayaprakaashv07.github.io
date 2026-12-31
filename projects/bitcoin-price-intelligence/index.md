@@ -52,8 +52,6 @@ images:
   alt: CSV file with timestamps and prices in INR and USD
   caption: The saved price history.
 links:
-  loom:
-  - https://www.loom.com/share/5c1d57cd6b004f2cb5f92023100e7c75
   docs: https://docs.google.com/document/d/1Dx4lQS2S8wUoF5xRbajse6ILDVX5YcMlsAbRneeGetE/edit
 ---
 

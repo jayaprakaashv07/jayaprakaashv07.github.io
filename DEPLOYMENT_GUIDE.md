@@ -32,7 +32,8 @@ No keys, passwords or paid services are used.
 | The **build** job is red | Open it and read the message. [HOW_TO_ADD_PROJECT.md](HOW_TO_ADD_PROJECT.md) lists the common ones |
 | The **publish** job is red | Check the Pages source in the table above, then click **Re-run failed jobs** |
 | The **publish** job is skipped | The repository is private. Make it public, then click **Run workflow** |
-| All green, but the old page shows | Wait a few minutes and refresh with Ctrl + F5 |
+| All green, but the old page shows | Browsers keep pages for up to 10 minutes. Refresh with Ctrl + F5 or wait |
+| A red run called **pages build and deployment** | This is GitHub's older publishing method, not this workflow. Set the Pages source in the table above to GitHub Actions and it stops |
 | A change went wrong | Open the commit, copy the old text back into the file and commit |
 
 GitHub emails you when a workflow fails, if notifications are on.

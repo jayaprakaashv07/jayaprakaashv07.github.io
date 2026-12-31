@@ -24,7 +24,8 @@ for (const name of readdirSync(root)) {
   const file = join(path, 'index.md');
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) add(errors, path, 'Folder names may only use small letters, numbers and single hyphens, for example invoice-parser');
   if (!existsSync(file)) {
-    add(errors, path, 'This folder has no index.md. The project file must have exactly that name.');
+    const found = readdirSync(path, { recursive: true }).find((f) => /index\.md/i.test(f));
+    add(errors, path, `This folder has no index.md. The project file must have exactly that name.${found ? ` This file is in the wrong place or has the wrong name: ${join(path, found)}. Open it on GitHub, click the pencil, and change the name box so the full path reads ${file}` : ''}`);
     continue;
   }
   const source = readFileSync(file, 'utf8');
@@ -37,7 +38,7 @@ for (const name of readdirSync(root)) {
   try {
     data = parse(front[1]) ?? {};
   } catch (e) {
-    add(errors, file, `Line ${(e.linePos?.[0].line ?? 0) + 1} cannot be read. If the text contains a colon or a # sign, put the whole text in "double quotes". Details: ${e.message.split(/ at line|\n/)[0]}`);
+    add(errors, file, `Line ${(e.linePos?.[0].line ?? 0) + 1} cannot be read. If the text contains a colon or a # sign, put the whole text in "double quotes". Every field also needs a space after its colon, for example difficulty: beginner. Details: ${e.message.split(/ at line|\n/)[0]}`);
     continue;
   }
   if (Array.isArray(data.images)) {

@@ -20,7 +20,7 @@ Check every screenshot. Crop or cover other people's names, email addresses, pho
 
 1. Open [PROJECT_TEMPLATE.md](PROJECT_TEMPLATE.md) and click the **Copy raw file** button (two small squares, top right of the file).
 2. Open [this new file page](https://github.com/jayaprakaashv07/jayaprakaashv07.github.io/new/main?filename=projects/my-project/index.md). You can also open the `projects` folder and choose **Add file**, then **Create new file**.
-3. In the file name box, change `my-project` to your project name. Use small letters, numbers and hyphens, for example `projects/invoice-parser/index.md`. Typing `/` creates the folder.
+3. In the file name box, change `my-project` to your project name. Use small letters, numbers and hyphens, for example `projects/invoice-parser/index.md`. Typing `/` creates the folder. Change only the project name. If you paste a full path in front of the text that is already there, the file ends up in the wrong place, so read the whole path once before you commit.
 4. Paste the template and replace the example text.
 5. Click **Commit changes**. Keep **Commit directly to the main branch** selected, then click **Commit changes** again.
 
@@ -55,7 +55,8 @@ The website stays as it was. Nothing is broken for visitors.
 | `Unrecognized key` | A field name is misspelt. Compare it with the template |
 | `Line 12 cannot be read` | Put that text in `"double quotes"` |
 | `The picture … is not in the folder` | Check the file name, including capital letters |
-| `This folder has no index.md` | The project file must be named `index.md` |
+| `This folder has no index.md` | The project file must be named `index.md` and sit directly in the project folder. The message shows where your file is. Open it, click the pencil, and correct the path in the name box |
+| `cannot be read` | Check that line. Every field needs a space after its colon (`difficulty: beginner`), and text with a colon needs "double quotes" |
 | `This looks like it contains a secret key` | Delete the key from the file and cancel it where you created it |
 
 ## Other changes

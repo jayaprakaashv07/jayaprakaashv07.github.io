@@ -2,7 +2,7 @@
 title: "Browser Test"
 summary: "A short test page to check adding a project through GitHub's website."
 category: workflow-automation
-difficulty:beginner
+difficulty: beginner
 tech:
   - GitHub Pages
 date: 2026-12-31

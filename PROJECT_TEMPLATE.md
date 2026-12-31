@@ -35,7 +35,7 @@ solution: "What the project does about it."
 # What exactly was tested, in one sentence.
 statusNote: ""
 
-# true shows the project on the home page. The lowest order number comes first.
+# true puts the project near the top of the lists. The lowest order number is the large project on the home page.
 featured: false
 order: 10
 

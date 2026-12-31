@@ -39,7 +39,7 @@ Every picture in the folder appears on the project page, sorted by file name. Th
 1. Open the [Actions page](https://github.com/jayaprakaashv07/jayaprakaashv07.github.io/actions). A yellow dot means it is working, a green tick means the website is updated. This usually takes one to three minutes.
 2. Open [your project library](https://jayaprakaashv07.github.io/projects/) and refresh the page. A browser can show the old page for up to 10 minutes. Press Ctrl + F5 to see the new one sooner.
 
-These parts update by themselves: the library, the project page, search, the category, technology and level filters, every project count, the featured and latest projects on the home page, the web resume page and the sitemap.
+These parts update by themselves: the library, the project page, search, the category, technology and level filters, every project count, the project list on the home page, the web resume page and the sitemap.
 
 ## If you see a red cross
 
@@ -64,7 +64,7 @@ The website stays as it was. Nothing is broken for visitors.
 | I want to | Do this |
 | --- | --- |
 | Edit a project | Open its `index.md`, click the pencil, commit |
-| Feature it on the home page | Set `featured: true` and choose an `order` number |
+| Show it near the top of the lists | Set `featured: true` and choose an `order` number. The lowest number is the large project on the home page |
 | Stop featuring it | Set `featured: false` |
 | Hide it | Set `draft: true` |
 | Remove it | Open the folder, click the three dots, then **Delete directory** |

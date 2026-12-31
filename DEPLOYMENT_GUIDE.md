@@ -36,7 +36,7 @@ No keys, passwords or paid services are used.
 | A red run called **pages build and deployment** | This is GitHub's older publishing method, not this workflow. Set the Pages source in the table above to GitHub Actions and it stops |
 | A change went wrong | Open the commit, copy the old text back into the file and commit |
 
-GitHub emails you when a workflow fails, if notifications are on.
+To get an email when a run fails, open [notification settings](https://github.com/settings/notifications), find **System**, then **Actions**, choose **Email** and **Only notify for failed workflows**, and save.
 
 ## Keep it working for years
 

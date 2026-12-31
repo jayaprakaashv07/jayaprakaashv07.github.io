@@ -11,6 +11,7 @@ It is a static website built with [Astro](https://astro.build). Each project is 
 | [HOW_TO_ADD_PROJECT.md](HOW_TO_ADD_PROJECT.md) | Adding and editing projects in the browser |
 | [PROJECT_TEMPLATE.md](PROJECT_TEMPLATE.md) | The blank project to copy |
 | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) | Publishing, settings and problems |
+| [HANDOVER_CHECKLIST.md](HANDOVER_CHECKLIST.md) | Short checklists for each routine task |
 | [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) | What each folder does |
 
 ## Run it on a computer (optional)

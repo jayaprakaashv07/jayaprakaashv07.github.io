@@ -22,7 +22,7 @@ Check every screenshot. Crop or cover other people's names, email addresses, pho
 2. Open [this new file page](https://github.com/jayaprakaashv07/jayaprakaashv07.github.io/new/main?filename=projects/my-project/index.md). You can also open the `projects` folder and choose **Add file**, then **Create new file**.
 3. In the file name box, change `my-project` to your project name. Use small letters, numbers and hyphens, for example `projects/invoice-parser/index.md`. Typing `/` creates the folder.
 4. Paste the template and replace the example text.
-5. Click **Commit changes**, then **Commit changes** again.
+5. Click **Commit changes**. Keep **Commit directly to the main branch** selected, then click **Commit changes** again.
 
 If you are not ready to show it, set `draft: true`. Change it to `false` later.
 
@@ -30,7 +30,7 @@ If you are not ready to show it, set `draft: true`. Change it to `false` later.
 
 1. Open your new folder, for example `projects/invoice-parser`.
 2. Click **Add file**, then **Upload files**.
-3. Drag the pictures in (png, jpg or webp) and click **Commit changes**.
+3. Drag the pictures in (png, jpg or webp), keep **Commit directly to the main branch** selected, and click **Commit changes**.
 
 Every picture in the folder appears on the project page, sorted by file name. The caption comes from the file name, so `2-slack-message.png` becomes "Slack message". The first picture is also the card picture.
 

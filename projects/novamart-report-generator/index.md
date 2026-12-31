@@ -64,6 +64,7 @@ images:
 links:
   loom:
   - https://www.loom.com/share/6867a4a941c04dac91aa7af66fb965c3
+  docs: https://docs.google.com/document/d/17hgjuW8Aa9N2mjszmSXQG2KcQbv7k8LJ9VNXR1Y3GPc/edit
 ---
 
 ## How it works

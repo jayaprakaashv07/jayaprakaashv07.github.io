@@ -49,3 +49,15 @@ export function formatDate(date: string): string {
     new Date(Date.UTC(year, month - 1, 1)),
   );
 }
+
+/** Every outside link of a project, in the order the buttons are shown. */
+export function projectLinks({ data }: Pick<Project, 'data'>): { href: string; label: string; kind: 'play' | 'doc' | 'code' | 'open' }[] {
+  const { github, demo, loom, code, docs } = data.links;
+  return [
+    ...loom.map((href, i) => ({ href, label: loom.length > 1 ? `Watch demo ${i + 1}` : 'Watch demo', kind: 'play' as const })),
+    ...(demo ? [{ href: demo, label: 'Live site', kind: 'open' as const }] : []),
+    ...(docs ? [{ href: docs, label: 'Docs', kind: 'doc' as const }] : []),
+    ...(github ? [{ href: github, label: 'GitHub', kind: 'code' as const }] : []),
+    ...(code ? [{ href: code, label: 'Run code', kind: 'code' as const }] : []),
+  ];
+}

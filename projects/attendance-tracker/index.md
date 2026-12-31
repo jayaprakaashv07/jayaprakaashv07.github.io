@@ -40,6 +40,7 @@ images:
 links:
   loom:
   - https://www.loom.com/share/6d6bfdb33f944acdab3127d20c74de04
+  docs: https://docs.google.com/document/d/1ey73-76S-Gq6oc8rRUEON7cscelpqZd-Cy76R-WC9E4/edit
 ---
 
 The workflow began from a Retool webhook template and was adapted for attendance. A JavaScript step sits between the webhook and Slack to handle the incoming details.

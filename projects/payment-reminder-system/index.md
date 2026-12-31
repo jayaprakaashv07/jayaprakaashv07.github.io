@@ -50,6 +50,7 @@ images:
 links:
   loom:
   - https://www.loom.com/share/d4740d1f7cab454ca59a6fdbd83b65eb
+  docs: https://docs.google.com/document/d/1aPeUd17Dnr0OKRTwr_ZqWZCsSWs-5gqqC6N2tVbGB0k/edit
 ---
 
 ## How it works

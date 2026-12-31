@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LeadMap from '../../components/LeadMap.astro';
 import Flow from '../../components/Flow.astro';
+import ProjectLinks from '../../components/ProjectLinks.astro';
 import Status from '../../components/Status.astro';
 import { formatDate, getProjects } from '../../lib/projects';
 import { categories, difficulties } from '../../data/taxonomy';
@@ -18,24 +19,15 @@ export async function getStaticPaths() {
 const { project, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
-const { github, demo, loom, code, docs } = data.links;
+const { github, code } = data.links;
 const { images } = project;
-const links = [
-  demo && { href: demo, label: 'Live demo' },
-  github && { href: github, label: 'Code on GitHub' },
-  code && { href: code, label: 'Run the code' },
-  ...loom.map((href, i) => ({ href, label: loom.length > 1 ? `Video walkthrough ${i + 1}` : 'Video walkthrough' })),
-  docs && { href: docs, label: 'Original write-up' },
-].filter((l) => !!l);
 ---
 <Base title={`${data.title} | Jayaprakaash V`} description={data.summary}>
   <div class="lab"><article class="wrap page">
     <p class="back"><a href="/projects/">All projects</a></p>
     <h1>{data.title}</h1>
     <p class="lede">{data.summary}</p>
-    {links.length > 0 && (
-      <div class="actions">{links.map((l, i) => <a class:list={['button', { primary: i === 0 }]} href={l.href}>{l.label}</a>)}</div>
-    )}
+    <ProjectLinks project={project} large />
 
     <dl class="facts glass">
       <div><dt>Status</dt><dd><Status status={data.status} />{data.statusNote && <p>{data.statusNote}</p>}</dd></div>

@@ -14,8 +14,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/og.png', Astro.site).href;
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/projects/', label: 'Projects', current: path.startsWith('/projects') },
   { href: '/#about', label: 'About', wideOnly: true },
+  { href: '/#skills', label: 'Skills', wideOnly: true },
+  { href: '/projects/', label: 'Projects', current: path.startsWith('/projects') },
+  { href: '/#journey', label: 'Journey', wideOnly: true },
   { href: '/resume/', label: 'Resume', current: path.startsWith('/resume') },
   { href: '/#contact', label: 'Contact' },
 ];
@@ -100,7 +102,7 @@ const person = {
   .links a[aria-current] { color: var(--text); background: linear-gradient(90deg, var(--cyan), var(--violet)) bottom / 100% 2px no-repeat; }
   footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding-block: 1.75rem; }
-  @media (max-width: 40rem) {
+  @media (max-width: 48rem) {
     .wide, .name svg { display: none; }
     .bar .links { gap: 0; margin-right: -0.4rem; }
     .foot .links { margin-left: -0.4rem; }

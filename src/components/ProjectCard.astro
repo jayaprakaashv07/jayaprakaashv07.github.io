@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Flow from './Flow.astro';
+import ProjectLinks from './ProjectLinks.astro';
 import Status from './Status.astro';
 import { categories } from '../data/taxonomy';
 import type { Project } from '../lib/projects';
@@ -23,6 +24,7 @@ const steps = data.flow.length ? data.flow : data.tech.map((app) => ({ app, does
     <H class="title"><a href={`/projects/${id}/`}>{data.title}</a></H>
     <p class="summary">{data.summary}</p>
     <p class="tags"><span class="sr-only">Built with </span>{data.tech.slice(0, 4).map((t) => <span>{t}</span>)}</p>
+    <div class="links"><ProjectLinks project={project} /><a class="details" href={`/projects/${id}/`}>Project details<span class="sr-only"> for {data.title}</span></a></div>
   </div>
 </article>
 
@@ -39,8 +41,10 @@ const steps = data.flow.length ? data.flow : data.tech.map((app) => ({ app, does
   .title { margin-top: 0.7rem; font-size: 1.3rem; }
   .title a { text-decoration: none; }
   .title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
-  .card:has(a:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .card:has(.title a:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 3px; }
   .title a:focus-visible { outline: none; }
   .summary { margin: 0.6rem 0 1.15rem; color: var(--muted); font-size: 0.9688rem; line-height: 1.6; }
-  .tags { margin-top: auto; }
+  .tags { margin-bottom: 1.15rem; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: auto; }
+  .details { position: relative; z-index: 1; padding-block: 0.5rem; font-size: 0.875rem; font-weight: 550; }
 </style>

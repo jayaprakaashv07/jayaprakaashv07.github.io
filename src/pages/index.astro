@@ -3,15 +3,20 @@ import { Image } from 'astro:assets';
 import portrait from '../assets/portrait.webp';
 import Base from '../layouts/Base.astro';
 import LeadMap from '../components/LeadMap.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectLibrary from '../components/ProjectLibrary.astro';
+import ProjectLinks from '../components/ProjectLinks.astro';
 import Status from '../components/Status.astro';
-import { getProjects, newestFirst } from '../lib/projects';
+import { getProjects } from '../lib/projects';
 import { profile, skills, journey } from '../data/profile';
 
 const all = await getProjects();
-const [lead, ...others] = all.filter((p) => p.data.featured);
-const latest = all.filter((p) => !p.data.featured).sort(newestFirst).slice(0, 3);
+const lead = all.find((p) => p.data.featured);
 const byId = new Map(all.map((p) => [p.id, p]));
+const stats = [
+  { value: all.length, label: 'Projects built and documented' },
+  { value: skills[0].items.length, label: 'Automation platforms used' },
+  { value: all.reduce((n, p) => n + p.data.links.loom.length, 0), label: 'Demo videos to watch' },
+];
 const principles = [
   {
     title: 'Let the model read and let code decide',
@@ -30,73 +35,49 @@ const principles = [
 <Base title={`${profile.name} | ${profile.title}`}>
   <section class="hero lab"><div class="wrap">
     <div class="top">
-      <h1>I build <span class="grad">AI workflows</span> that know when to <span class="grad">ask a human.</span></h1>
-      <Image class="portrait" src={portrait} alt={`Portrait of ${profile.name}`} width={220} height={220} densities={[1, 2]} loading="eager" fetchpriority="high" />
-    </div>
-    <div class="intro">
-      <p class="lede">I’m {profile.name}, an {profile.title} in Chennai. I connect forms, APIs, databases and language models into workflows with clear rules, checks and documented limits.</p>
-      <div class="go"><div class="actions">
-        <a class="button primary" href="/projects/">Explore Projects</a>
-        <a class="button" href={profile.resumeFile} download>Download Resume</a>
-      </div>
-      <p class="profiles"><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a></p></div>
-    </div>
-    <LeadMap />
-  </div></section>
-
-  <section class="section" aria-labelledby="featured"><div class="wrap">
-    <div class="section-head">
-      <h2 id="featured">Featured projects</h2>
-      <a href="/projects/">See all {all.length} projects</a>
-    </div>
-    {lead && (
-      <article class="lead glass lit">
-        <div>
-          <p class="lead-meta"><Status status={lead.data.status} /></p>
-          <h3><a href={`/projects/${lead.id}/`}>{lead.data.title}</a></h3>
-          <p class="lead-summary">{lead.data.summary}</p>
-          <p class="tags">{lead.data.tech.map((t) => <span>{t}</span>)}</p>
-          <div class="actions">
-            <a class="button" href={`/projects/${lead.id}/`}>Read the case study</a>
-            {lead.data.links.github && <a href={lead.data.links.github}>Code on GitHub</a>}
-          </div>
+      <div class="intro">
+        <h1>{profile.name}</h1>
+        <p class="role"><span class="grad">{profile.title}</span></p>
+        <p class="tagline">I build AI workflows that know when to ask a human.</p>
+        <p class="lede">I connect forms, APIs, databases and language models into workflows with clear rules, checks and documented limits. Based in Chennai.</p>
+        <div class="actions">
+          <a class="button primary" href="#projects">Explore my projects</a>
+          <a class="button" href="#contact">Contact me</a>
+          <a class="button" href={profile.resumeFile} download>Download resume</a>
         </div>
-        <dl>
-          <div><dt>Problem</dt><dd>{lead.data.problem}</dd></div>
-          <div><dt>Solution</dt><dd>{lead.data.solution}</dd></div>
-          <div><dt>Where it stands</dt><dd>{lead.data.statusNote}</dd></div>
-        </dl>
-      </article>
-    )}
-    <ul class="grid">
-      {others.map((p) => <li><ProjectCard project={p} /></li>)}
-    </ul>
-    {latest.length > 0 && (
-      <>
-        <h2 class="latest" id="latest">Latest projects</h2>
-        <ul class="trio">{latest.map((p) => <li><ProjectCard project={p} /></li>)}</ul>
-      </>
-    )}
+        <p class="profiles"><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a></p>
+      </div>
+      <Image class="portrait" src={portrait} alt={`Portrait of ${profile.name}`} width={440} height={440} densities={[1, 2]} loading="eager" fetchpriority="high" />
+    </div>
+    <dl class="stats">{stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
   </div></section>
 
-  <section class="section alt" aria-labelledby="approach"><div class="wrap">
-    <div class="section-head"><h2 id="approach">How I approach automation</h2></div>
+  <section class="section" id="about" aria-labelledby="about-title"><div class="wrap">
+    <div class="about">
+      <h2 id="about-title">Rules become code. Judgement stays with people.</h2>
+      <div class="prose">
+        <p>I studied Computer Science and Engineering at Mailam Engineering College. Afterwards I found the kind of problem I enjoy most: work that people repeat every day because their tools do not talk to each other.</p>
+        <p>I learned by building. I started with small JavaScript programs, moved on to APIs and files, and then built automations on nine different platforms to see how each one handles triggers, filters and field mapping.</p>
+        <p>When I look at a business process, I start with the steps a person follows today, then ask which ones are rules and which ones need judgement. Rules become code. Judgement goes to a model with checks around it, or stays with a person.</p>
+        <p>I am early in my career and still learning. Next I want to complete the end-to-end tests of my lead system and work with a team that builds reliable AI automation.</p>
+      </div>
+    </div>
     <ul class="principles">
-      {principles.map((p) => <li class="glass"><h3>{p.title}</h3><p>{p.text}</p></li>)}
+      {principles.map((p) => <li><h3>{p.title}</h3><p>{p.text}</p></li>)}
     </ul>
   </div></section>
 
-  <section class="section" aria-labelledby="skills"><div class="wrap">
+  <section class="section alt" id="skills" aria-labelledby="skills-title"><div class="wrap">
     <div class="section-head">
-      <h2 id="skills">Technical skills</h2>
+      <h2 id="skills-title">Technical skills</h2>
       <p class="muted">Each group links to a project that uses it.</p>
     </div>
     <dl class="skills">
       {skills.map((s) => (
-        <div class="glass">
+        <div>
           <dt>{s.group}</dt>
           <dd>
-            <p class="tags">{s.items.map((item) => <span>{item}</span>)}</p>
+            <p class="items">{s.items.map((item) => <span>{item}</span>)}</p>
             {s.learning && <p class="muted learning">{s.learning}</p>}
           </dd>
           <dd class="proof">
@@ -107,29 +88,37 @@ const principles = [
     </dl>
   </div></section>
 
-  <section class="section alt" id="about" aria-labelledby="about-title"><div class="wrap about">
-    <div>
-      <h2 id="about-title">About</h2>
-      <div class="prose">
-        <p>I studied Computer Science and Engineering at Mailam Engineering College. Afterwards I found the kind of problem I enjoy most: work that people repeat every day because their tools do not talk to each other.</p>
-        <p>I learned by building. I started with small JavaScript programs, moved on to APIs and files, and then built automations on nine different platforms to see how each one handles triggers, filters and field mapping.</p>
-        <p>When I look at a business process, I start with the steps a person follows today, then ask which ones are rules and which ones need judgement. Rules become code. Judgement goes to a model with checks around it, or stays with a person.</p>
-        <p>I am early in my career and still learning. Next I want to complete the end-to-end tests of my lead system and work with a team that builds reliable AI automation.</p>
-      </div>
-    </div>
-    <div>
-      <h2 id="journey">Learning journey</h2>
-      <ol class="journey">
-        {journey.map((j) => (
-          <li>
-            <p class="when">{j.when}</p>
-            <h3>{j.title}</h3>
-            <p class="muted">{j.text}</p>
-            {j.proof && byId.has(j.proof) && <a href={`/projects/${j.proof}/`}>{byId.get(j.proof)!.data.title}</a>}
-          </li>
-        ))}
-      </ol>
-    </div>
+  <section class="section" id="projects" aria-labelledby="projects-title"><div class="wrap">
+    <h2 id="projects-title">Projects</h2>
+    <p class="lede under">Every demo video, document and code link I have published opens straight from its card.</p>
+    {lead && (
+      <article class="lead glass lit">
+        <LeadMap />
+        <div class="lead-text">
+          <p><Status status={lead.data.status} /></p>
+          <h3><a href={`/projects/${lead.id}/`}>{lead.data.title}</a></h3>
+          <p class="muted">{lead.data.summary}</p>
+          <p class="tags">{lead.data.tech.map((t) => <span>{t}</span>)}</p>
+          <ProjectLinks project={lead} large />
+        </div>
+      </article>
+    )}
+    <h2 class="library-title">Complete project library</h2>
+    <ProjectLibrary heading="h3" />
+  </div></section>
+
+  <section class="section alt" id="journey" aria-labelledby="journey-title"><div class="wrap about">
+    <h2 id="journey-title">Learning journey</h2>
+    <ol class="journey">
+      {journey.map((j) => (
+        <li>
+          <p class="when">{j.when}</p>
+          <h3>{j.title}</h3>
+          <p class="muted">{j.text}</p>
+          {j.proof && byId.has(j.proof) && <a href={`/projects/${j.proof}/`}>{byId.get(j.proof)!.data.title}</a>}
+        </li>
+      ))}
+    </ol>
   </div></section>
 
   <section class="section contact" id="contact" aria-labelledby="contact-title"><div class="wrap">
@@ -145,40 +134,40 @@ const principles = [
 </Base>
 
 <style>
-  .hero { padding-block: clamp(2.25rem, 5vw, 4rem) var(--section); }
-  h1 { max-width: 17.5ch; font-size: clamp(2.35rem, 6vw, 4.5rem); }
-  @media (min-width: 64rem) { h1 { max-width: 26ch; } }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
-  .intro { display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: 1.5rem 3rem; align-items: end; margin: 1.35rem 0 clamp(2rem, 4vw, 2.75rem); }
-  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
-  .profiles { display: flex; gap: 1.25rem; }
+  .hero { padding-block: clamp(2rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem); }
+  .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 27.5rem); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.75rem); }
+  .role { margin-top: 0.9rem; font: 600 clamp(1.2rem, 2.4vw, 1.6rem)/1.3 var(--display); letter-spacing: -0.02em; }
+  .tagline { margin-top: 1.1rem; font-size: 1.1875rem; font-weight: 500; }
+  .intro .lede { margin: 0.75rem 0 1.75rem; font-size: 1.0625rem; }
+  .profiles { display: flex; gap: 1.25rem; margin-top: 1rem; }
   .profiles a { padding-block: 0.4rem; }
-  .lead { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(1.5rem, 4vw, 3.5rem); padding: clamp(1.35rem, 3.5vw, 2.5rem); margin-bottom: 1.25rem; }
-  .lead h3 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); margin-top: 0.75rem; }
-  .lead h3 a { text-decoration: none; }
-  .lead-summary { margin: 0.9rem 0 1.1rem; }
-  .lead .actions { margin-top: 1.6rem; gap: 0.75rem 1.4rem; }
-  .lead dl { display: grid; gap: 1.25rem; align-content: start; }
-  dt { font: 600 1.0625rem/1.4 var(--display); }
-  .lead dd { color: var(--muted); margin-top: 0.25rem; font-size: 0.9688rem; }
-  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.25rem; }
-  .grid li { grid-column: span 2; }
-  .grid li:nth-child(-n + 2) { grid-column: span 3; }
-  .latest { margin: clamp(2.5rem, 5vw, 3.75rem) 0 1.5rem; }
-  .trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem; }
-  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-  .principles li { padding: 1.5rem; }
+  .portrait { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; padding: 3px; border-radius: 22px; background: var(--gradient); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(2.25rem, 5vw, 4rem); border-block: 1px solid var(--line); }
+  .stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 1.35rem 1.25rem; }
+  .stats div:first-child { padding-left: 0; }
+  .stats div + div { border-left: 1px solid var(--line); }
+  .stats dd { font: 600 clamp(1.9rem, 4vw, 2.75rem)/1.1 var(--display); font-variant-numeric: tabular-nums; }
+  .stats dt { margin-top: 0.4rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
+  .about { display: grid; grid-template-columns: 1fr 1.35fr; gap: 1.75rem clamp(2rem, 6vw, 6rem); align-items: start; }
+  .prose { display: grid; gap: 1.1rem; max-width: 62ch; }
+  .prose p + p { color: var(--muted); }
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .principles li { padding-top: 1.25rem; border-top: 2px solid var(--cyan); }
   .principles h3 { margin-bottom: 0.6rem; }
   .principles p { color: var(--muted); font-size: 0.9688rem; }
-  .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-  .skills > div { display: flex; flex-direction: column; padding: 1.4rem 1.5rem; }
-  .skills .tags { margin-top: 0.9rem; }
-  .learning { margin-top: 0.75rem; font-size: 0.9375rem; }
-  .proof { display: flex; flex-direction: column; gap: 0.3rem; margin-top: auto; padding-top: 1.2rem; font-size: 0.9375rem; }
-  .about { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); }
-  .portrait { width: clamp(150px, 18vw, 220px); height: auto; aspect-ratio: 1; object-fit: cover; padding: 3px; border-radius: 18px; background: var(--gradient); }
-  .prose { display: grid; gap: 1.1rem; margin-top: 1.75rem; max-width: 62ch; }
-  .journey { position: relative; margin-top: 1.75rem; }
+  .skills > div { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 17rem; gap: 0.5rem 2rem; padding-block: 1.2rem; border-top: 1px solid var(--line); }
+  .skills dt { color: var(--muted); }
+  .items { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; font-weight: 500; }
+  .learning { margin-top: 0.4rem; font-size: 0.9375rem; }
+  .proof { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9375rem; }
+  .under { margin: 0.9rem 0 2rem; }
+  .lead { padding: clamp(0.75rem, 1.5vw, 1rem); }
+  .lead-text { display: grid; gap: 0.9rem; padding: 1.35rem clamp(0.35rem, 1.5vw, 1rem) 0.75rem; }
+  .lead h3 { font-size: clamp(1.45rem, 2.8vw, 2rem); }
+  .lead h3 a { text-decoration: none; }
+  .library-title { margin: clamp(2.75rem, 6vw, 4.5rem) 0 1.5rem; font-size: clamp(1.45rem, 2.6vw, 2rem); }
+  .journey { position: relative; }
   .journey::before { content: ''; position: absolute; left: 6px; top: 0.75rem; bottom: 0.5rem; width: 2px; background: linear-gradient(var(--violet), var(--cyan)); opacity: 0.6; }
   .journey li { position: relative; padding: 0 0 1.75rem 2rem; }
   .journey li:last-child { padding-bottom: 0; }
@@ -189,17 +178,17 @@ const principles = [
   .contact { background: radial-gradient(46rem 22rem at 85% 100%, rgb(139 92 246 / 0.18), transparent 70%); }
   .contact .lede { margin-top: 1rem; }
   .email { display: inline-block; margin: 1.75rem 0; font: 600 clamp(1.15rem, 4.4vw, 2rem)/1.3 var(--display); letter-spacing: -0.02em; text-decoration-color: var(--cyan); text-decoration-thickness: 2px; overflow-wrap: anywhere; }
-  @media (max-width: 64rem) {
-    .intro, .lead, .about { grid-template-columns: minmax(0, 1fr); }
-    .grid li, .grid li:nth-child(-n + 2) { grid-column: span 3; }
-    .grid li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .skills { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 60rem) {
+    .top { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
+    .about { grid-template-columns: minmax(0, 1fr); }
+    .skills > div { grid-template-columns: 10rem minmax(0, 1fr); }
+    .proof { grid-column: 2; }
   }
   @media (max-width: 46rem) {
-    .top { grid-template-columns: minmax(0, 1fr); }
-    .portrait { order: -1; width: 120px; }
-    .grid { grid-template-columns: minmax(0, 1fr); }
-    .grid li, .grid li:nth-child(-n + 2) { grid-column: auto; }
-    .principles, .skills { grid-template-columns: minmax(0, 1fr); }
+    .top, .principles, .skills > div { grid-template-columns: minmax(0, 1fr); }
+    .portrait { order: -1; width: min(100%, 15rem); }
+    .proof { grid-column: auto; }
+    .stats div { padding: 1.1rem 0.75rem; }
+    .stats dt { font-size: 0.8125rem; }
   }
 </style>

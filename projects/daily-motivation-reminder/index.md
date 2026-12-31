@@ -23,6 +23,8 @@ images:
 - src: ./applet-run.png
   alt: IFTTT activity view showing the applet ran successfully
   caption: A successful test run in IFTTT.
+links:
+  docs: https://docs.google.com/document/d/15aWP_5llky9t7fOaD6e7bcszYo6msmDPXF2kHyMIHhw/edit
 ---
 
 This was a first look at IFTTT. The useful lesson was checking delivery as well as execution. The applet reported success while the email was sitting in the spam folder.

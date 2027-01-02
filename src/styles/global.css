@@ -1,29 +1,29 @@
 @import '@fontsource-variable/inter/index.css';
-@import '@fontsource-variable/space-grotesk/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
 
 /* Colour roles
-   cyan    main accent: links, buttons, active workflow
-   violet  depth and AI steps. Use for shapes and large text only, it is too dark for small text
+   accent  lime: links, buttons, the active item
+   violet  light trails and AI steps. Use for shapes and large text only
+   gold, ice  the other two colours of the light trail
    mint    success: tested projects and completed steps */
 :root {
   color-scheme: dark;
-  --bg: #080b16;
-  --bg-2: #101729;
-  --card: #151f35;
-  --cyan: #00e5ff;
-  --violet: #8b5cf6;
-  --mint: #00f5a0;
-  --text: #f4f7ff;
-  --muted: #a6b2c8;
-  --line: #24304d;
-  --line-strong: #64759b;
-  --on-cyan: #04141a;
-  --gradient: linear-gradient(95deg, var(--cyan), var(--violet));
-  --grid: linear-gradient(rgb(166 178 200 / 0.055) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgb(166 178 200 / 0.055) 1px, transparent 1px) 0 0 / 44px 44px;
+  --bg: #07070b;
+  --bg-2: #0c0c13;
+  --card: #14141d;
+  --accent: #d9f36b;
+  --violet: #8f74ff;
+  --gold: #f2c485;
+  --ice: #94e4ee;
+  --mint: #7fe3b4;
+  --text: #f5f5f2;
+  --muted: #a9a9b8;
+  --line: #25252f;
+  --line-strong: #70707f;
+  --on-accent: #12150a;
+  --gradient: linear-gradient(95deg, var(--gold), var(--violet) 55%, var(--ice));
   --body: 'Inter Variable', system-ui, sans-serif;
-  --display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --display: 'Inter Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --wrap: 1180px;
   --gutter: clamp(1rem, 4vw, 2.5rem);
@@ -40,15 +40,15 @@ ul, ol { padding: 0; }
 ul[class], ol[class] { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-h1 { font-size: clamp(2.35rem, 5.4vw, 4.25rem); line-height: 1.04; letter-spacing: -0.035em; }
-h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); letter-spacing: -0.03em; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
+h1 { font-size: clamp(2.35rem, 5.4vw, 4.25rem); line-height: 1.02; letter-spacing: -0.045em; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); letter-spacing: -0.042em; }
 h3 { font-size: 1.2rem; }
 p { text-wrap: pretty; }
-a { color: inherit; text-underline-offset: 0.24em; text-decoration-color: rgb(0 229 255 / 0.55); transition: color 0.18s, text-decoration-color 0.18s; }
-a:hover { color: var(--cyan); text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
-::selection { background: var(--cyan); color: var(--on-cyan); }
+a { color: inherit; text-underline-offset: 0.24em; text-decoration-color: rgb(217 243 107 / 0.55); transition: color 0.18s, text-decoration-color 0.18s; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--accent); color: var(--on-accent); }
 button, input, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
@@ -60,46 +60,54 @@ button, input, select { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Cyan to violet words inside a large heading. */
+/* Light-trail words inside a large heading. */
 .grad { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-/* Grid and two soft lights behind the top of a page. */
+/* Two soft lights behind the top of a page. */
 .lab { position: relative; isolation: isolate; overflow: clip; }
 .lab::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(42rem 26rem at 12% -4rem, rgb(0 229 255 / 0.13), transparent 70%),
-    radial-gradient(46rem 30rem at 92% 4rem, rgb(139 92 246 / 0.2), transparent 70%),
-    var(--grid);
+    radial-gradient(42rem 26rem at 12% -4rem, rgb(242 196 133 / 0.13), transparent 70%),
+    radial-gradient(46rem 30rem at 92% 4rem, rgb(143 116 255 / 0.2), transparent 70%);
   -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
 }
 
-/* Glass-style surface. The border turns cyan to violet when .lit or hovered as a link card. */
+/* Glass-style surface. The border takes the light-trail colours when .lit or hovered as a link card. */
 .glass { position: relative; border: 1px solid transparent; border-radius: var(--radius);
   background:
-    linear-gradient(165deg, rgb(34 48 80 / 0.75), rgb(21 31 53 / 0.92) 42%) padding-box,
+    linear-gradient(165deg, rgb(34 34 48 / 0.75), rgb(20 20 29 / 0.92) 42%) padding-box,
     linear-gradient(var(--card), var(--card)) padding-box,
     linear-gradient(var(--line), var(--line)) border-box;
 }
-.glass::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(130deg, var(--cyan), rgb(139 92 246 / 0.9)); opacity: 0; transition: opacity 0.25s;
+.glass::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(130deg, var(--gold), var(--violet), var(--ice)); opacity: 0; transition: opacity 0.25s;
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .glass.lit::before { opacity: 0.6; }
 
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 2.875rem; padding: 0.6rem 1.2rem; border-radius: 10px;
-  border: 1px solid var(--line-strong); background: rgb(21 31 53 / 0.6);
+  min-height: 2.875rem; padding: 0.6rem 1.3rem; border-radius: 99px;
+  border: 1px solid var(--line-strong); background: rgb(20 20 29 / 0.6);
   font-weight: 600; text-decoration: none; cursor: pointer;
   transition: background 0.18s, border-color 0.18s, box-shadow 0.25s, color 0.18s, transform 0.18s var(--ease);
 }
-.button:hover { color: var(--text); border-color: var(--cyan); background: var(--card); }
+.button:hover { color: var(--text); border-color: var(--accent); background: var(--card); }
 .button:active { transform: translateY(1px); }
-.button.primary { background: var(--cyan); border-color: var(--cyan); color: var(--on-cyan); box-shadow: 0 0 22px rgb(0 229 255 / 0.2); }
-.button.primary:hover { background: #6ff0ff; border-color: #6ff0ff; box-shadow: 0 0 30px rgb(0 229 255 / 0.36); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 22px rgb(217 243 107 / 0.2); }
+.button.primary:hover { background: #e9ff8c; border-color: #e9ff8c; box-shadow: 0 0 30px rgb(217 243 107 / 0.36); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.tags > :not(.sr-only) { padding: 0.2rem 0.55rem; border: 1px solid rgb(0 229 255 / 0.2); border-radius: 6px; background: rgb(0 229 255 / 0.06); color: #c6e9f5; font: 450 0.8125rem/1.4 var(--mono); letter-spacing: -0.02em; }
+.tags > :not(.sr-only) { padding: 0.2rem 0.55rem; border: 1px solid rgb(217 243 107 / 0.2); border-radius: 6px; background: rgb(217 243 107 / 0.06); color: #d6d8cb; font: 450 0.8125rem/1.4 var(--mono); letter-spacing: -0.02em; }
+
+/* Large headings fade from white to grey, top to bottom. */
+.metal { background: linear-gradient(180deg, #fff 20%, #9c9ca8 105%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; }
+.eyebrow { display: flex; align-items: center; gap: 0.9rem; color: var(--accent); font: 500 0.8125rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.eyebrow::after { content: ''; width: 2rem; height: 1px; background: currentColor; opacity: 0.6; }
+
+/* Sections rise into place once. Without JavaScript, or with reduced motion, they are simply there. */
+.motion .rise { opacity: 0; translate: 0 2.25rem; transition: opacity 0.9s var(--ease), translate 0.9s var(--ease); }
+.motion .rise.in { opacity: 1; translate: 0 0; }
 
 @media print {
   :root { color-scheme: light; }

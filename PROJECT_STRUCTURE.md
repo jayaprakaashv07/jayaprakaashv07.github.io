@@ -6,6 +6,8 @@
 | `projects/_categories.json` | The category names | You need a new category |
 | `src/data/profile.ts` | Name, links, skills, education, learning journey | Your details change |
 | `src/pages/index.astro` | Home page, with the About and contact text | You reword those sections |
+| `src/components/Film.astro` | The opening scenes of the home page: their words and portrait | You reword a scene |
+| `src/scripts/film.ts` | Draws the light trail and moves between the scenes | Rarely |
 | `public/resume/` | The resume PDF | You have a new resume |
 | `src/content.config.ts` | The fields a project can have, and their rules | You want a new field |
 | `src/lib/projects.ts` | Reads, sorts and prepares the projects | Rarely |

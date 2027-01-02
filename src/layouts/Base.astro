@@ -7,8 +7,10 @@ interface Props {
   description?: string;
   /** Hide this page from search engines even on the public site. */
   noindex?: boolean;
+  /** The header floats over the opening scene instead of sitting above the page. */
+  over?: boolean;
 }
-const { title, description = profile.description, noindex = false } = Astro.props;
+const { title, description = profile.description, noindex = false, over = false } = Astro.props;
 const indexable = import.meta.env.PUBLIC_INDEXABLE !== 'false' && !noindex;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/og.png', Astro.site).href;
@@ -16,10 +18,10 @@ const path = Astro.url.pathname;
 const nav = [
   { href: '/#about', label: 'About', wideOnly: true },
   { href: '/#skills', label: 'Skills', wideOnly: true },
-  { href: '/projects/', label: 'Projects', current: path.startsWith('/projects') },
+  { href: path === '/' ? '/#projects' : '/projects/', label: 'Projects', current: path.startsWith('/projects') },
   { href: '/#journey', label: 'Journey', wideOnly: true },
   { href: '/resume/', label: 'Resume', current: path.startsWith('/resume') },
-  { href: '/#contact', label: 'Contact' },
+  { href: '/#contact', label: 'Contact', phoneOnly: true },
 ];
 const person = {
   '@context': 'https://schema.org',
@@ -42,7 +44,7 @@ const person = {
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#080b16" />
+    <meta name="theme-color" content="#07070b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
@@ -54,20 +56,22 @@ const person = {
     <meta property="og:image:alt" content={`${profile.name}, ${profile.title}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce), print').matches) document.documentElement.classList.add('motion');</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site">
+    <header class:list={["site", { over }]}>
       <div class="wrap bar">
-        <a class="name" href="/"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M8 10h6c4 0 4 12 8 12h2" /><circle cx="8" cy="10" r="4.5" /><circle class="end" cx="24" cy="22" r="4.5" /></svg>{profile.name}</a>
+        <a class="name" href="/">{profile.name}<i aria-hidden="true">.</i></a>
         <nav aria-label="Main">
           <ul class="links">
             {nav.map((n) => (
-              <li class:list={{ wide: n.wideOnly }}>
+              <li class:list={{ wide: n.wideOnly, phone: n.phoneOnly }}>
                 <a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}</a>
               </li>
             ))}
           </ul>
+          <a class="connect" href="/#contact">Let’s connect<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg></a>
         </nav>
       </div>
     </header>
@@ -82,31 +86,53 @@ const person = {
         </ul>
       </div>
     </footer>
+    <script>
+      const rising = document.querySelectorAll('.rise');
+      const seen = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); seen.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -8% 0px' });
+      rising.forEach((el) => seen.observe(el));
+      // On the home page, mark the section being read.
+      const marks = new Map([...document.querySelectorAll<HTMLAnchorElement>('.site .links a')].filter((a) => a.hash && a.pathname === location.pathname).map((a) => [a.hash.slice(1), a]));
+      const spy = new IntersectionObserver((entries) => {
+        for (const e of entries) marks.get(e.target.id)?.classList.toggle('here', e.isIntersecting);
+      }, { rootMargin: '-45% 0px -54% 0px' });
+      for (const id of marks.keys()) { const s = document.getElementById(id); if (s) spy.observe(s); }
+      const bar = document.querySelector('.site.over');
+      if (bar) { const set = () => bar.classList.toggle('solid', document.documentElement.classList.contains('motion') ? document.querySelector('.film')!.getBoundingClientRect().bottom < 80 : scrollY > 40); addEventListener('scroll', set, { passive: true }); set(); }
+    </script>
   </body>
 </html>
 
 <style>
-  .skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: 0.6rem 1rem; background: var(--cyan); color: var(--on-cyan); border-radius: 8px; }
+  .skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: 0.6rem 1rem; background: var(--accent); color: var(--on-accent); border-radius: 8px; }
   .skip:focus { top: 0.75rem; }
   main:focus { outline: none; }
-  .site { position: sticky; top: 0; z-index: 10; background: rgb(8 11 22 / 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 4rem; }
-  .name { display: flex; align-items: center; gap: 0.55rem; font: 600 1.0625rem/1.2 var(--display); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+  .site { position: sticky; top: 0; z-index: 10; background: rgb(7 7 11 / 0.82); backdrop-filter: blur(14px); border-bottom: 1px solid rgb(255 255 255 / 0.07); transition: background 0.3s, border-color 0.3s; }
+  .over { position: fixed; inset-inline: 0; }
+  .over:not(.solid) { background: transparent; backdrop-filter: none; border-color: transparent; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 4.25rem; }
+  .name { font: 650 1.0938rem/1.2 var(--display); letter-spacing: -0.03em; text-decoration: none; white-space: nowrap; }
   .name:hover { color: var(--text); }
-  .name path { fill: none; stroke: var(--line-strong); stroke-width: 2.5; }
-  .name circle { fill: var(--cyan); }
-  .name .end { fill: var(--violet); }
-  .links { display: flex; gap: clamp(0.25rem, 2vw, 1.25rem); }
-  .links a { display: block; padding: 0.65rem 0.4rem; font-size: 0.9375rem; font-weight: 500; color: var(--muted); text-decoration: none; }
-  .links a:hover { color: var(--text); }
-  .links a[aria-current] { color: var(--text); background: linear-gradient(90deg, var(--cyan), var(--violet)) bottom / 100% 2px no-repeat; }
+  .name i { color: var(--accent); font-style: normal; }
+  nav { display: flex; align-items: center; gap: clamp(0.5rem, 2vw, 1.5rem); }
+  .links { display: flex; gap: clamp(0.25rem, 2vw, 1.4rem); }
+  .phone { display: none; }
+  .links a { position: relative; display: block; padding: 0.65rem 0.4rem; font-size: 0.9375rem; font-weight: 500; color: #c3c3cd; text-decoration: none; }
+  .links a:hover, .links a[aria-current], .links .here { color: var(--text); }
+  .bar .links a::after { content: ''; position: absolute; left: 50%; bottom: 0.15rem; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); scale: 0; transition: scale 0.25s var(--ease); }
+  .bar .links a[aria-current]::after, .bar .links .here::after { scale: 1; }
+  .connect { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 99px; background: rgb(20 20 29 / 0.7); font-size: 0.9375rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .connect:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .connect path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding-block: 1.75rem; }
   @media (max-width: 48rem) {
-    .wide, .name svg { display: none; }
-    .bar .links { gap: 0; margin-right: -0.4rem; }
+    .wide, .connect svg { display: none; }
+    .bar .links { gap: 0; }
+    .connect { padding-inline: 0.85rem; }
     .foot .links { margin-left: -0.4rem; }
   }
-  @media (max-width: 23.4rem) { .bar { flex-wrap: wrap; gap: 0; padding-top: 0.6rem; } .bar .links { margin-left: -0.4rem; } }
+  @media (max-width: 30rem) { .connect { display: none; } .phone { display: block; } .bar .links a { padding-inline: 0.35rem; font-size: 0.875rem; } .name { font-size: 1rem; } }
   @media print { .site, footer, .skip { display: none; } }
 </style>

@@ -15,9 +15,9 @@ const { steps, compact = false } = Astro.props;
 <style>
   .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1.75rem 0; }
   .flow li { position: relative; padding: 1.6rem 1.25rem 0 0; }
-  .flow li::after { content: ''; position: absolute; top: 6px; left: 14px; right: 0; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--violet)); opacity: 0.55; transform-origin: left; }
+  .flow li::after { content: ''; position: absolute; top: 6px; left: 14px; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--violet)); opacity: 0.55; transform-origin: left; }
   .flow li:last-child::after { display: none; }
-  .flow li::before { content: ''; position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 4px; background: var(--bg); border: 2px solid var(--cyan); }
+  .flow li::before { content: ''; position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 4px; background: var(--bg); border: 2px solid var(--accent); }
   .flow li:last-child::before { background: var(--mint); border-color: var(--mint); }
   .flow strong { display: block; font: 600 1.0313rem/1.3 var(--display); }
   .flow span { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
@@ -32,12 +32,12 @@ const { steps, compact = false } = Astro.props;
     .flow li { padding: 0 0 1.5rem 1.9rem; }
     .flow li:last-child { padding-bottom: 0; }
     .flow li::before { top: 5px; }
-    .flow li::after { top: 19px; left: 6px; right: auto; bottom: -5px; width: 2px; height: auto; background: linear-gradient(var(--cyan), var(--violet)); transform-origin: top; }
+    .flow li::after { top: 19px; left: 6px; right: auto; bottom: -5px; width: 2px; height: auto; background: linear-gradient(var(--accent), var(--violet)); transform-origin: top; }
     @keyframes connect { from { scale: 1 0; } }
   }
-  .mini { display: flex; flex-direction: column; justify-content: center; gap: 0.95rem; height: 100%; padding: 1.25rem 1.75rem; background: radial-gradient(18rem 12rem at 100% 0, rgb(139 92 246 / 0.22), transparent), radial-gradient(circle, #24304d 1px, transparent 1px) 0 0 / 16px 16px, var(--bg); }
+  .mini { display: flex; flex-direction: column; justify-content: center; gap: 0.95rem; height: 100%; padding: 1.25rem 1.75rem; background: radial-gradient(18rem 12rem at 100% 0, rgb(143 116 255 / 0.22), transparent), radial-gradient(circle, #25252f 1px, transparent 1px) 0 0 / 16px 16px, var(--bg); }
   .mini span { position: relative; padding-left: 1.6rem; font: 500 0.8125rem/1.3 var(--mono); color: var(--text); }
-  .mini span::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 10px; height: 10px; border-radius: 3px; border: 2px solid var(--cyan); }
-  .mini span:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: 0.95rem; width: 2px; height: calc(100% + 0.05rem); background: rgb(0 229 255 / 0.35); }
+  .mini span::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 10px; height: 10px; border-radius: 3px; border: 2px solid var(--accent); }
+  .mini span:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: 0.95rem; width: 2px; height: calc(100% + 0.05rem); background: rgb(217 243 107 / 0.35); }
   .mini:not(.more) span:last-child::before { border-color: var(--mint); background: var(--mint); }
 </style>

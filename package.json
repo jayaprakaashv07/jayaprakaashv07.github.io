@@ -17,7 +17,6 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",
     "@fontsource-variable/jetbrains-mono": "^6.0.2",
-    "@fontsource-variable/space-grotesk": "^6.0.2",
     "astro": "^7.5.5"
   },
   "devDependencies": {
